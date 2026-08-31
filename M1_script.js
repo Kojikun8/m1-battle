@@ -6,13 +6,15 @@ const NAME_B = "凛太郎";  // 2人目の名前
 // ==========================================
 
 const PERFORMERS = [
-    "あなたとネ", "うただ", "うちまつげ", "蛙亭",
-    "カベポスター", "かもめんたる", "からし蓮根", "コットン",
-    "今夜も星が綺麗", "ザ・プラン9", "スタミナパン", "ゼロカラン",
-    "セルライトスパ", "滝音", "男性ブランコ", "ダンビラムーチョ",
-    "TCクラクション", "ドンデコルテ", "ナチョス", "ななまがり",
-    "ビスケットブラザーズ", "フランスピアノ", "マイスイートメモリーズ", "見取り図",
-    "隣人"
+    "相性はいいよね", "あんよの日", "いぬ", "江戸川ジャンクジャンク",
+    "オフローズ", "おむかいの葉っぱ洋食店", "蛙亭", "cacao",
+    "元祖いちごちゃん", "喫茶ムーン", "金の国", "ザ・マミィ",
+    "GAG", "ジェラードン", "ジグザグジギー", "しずる",
+    "生姜猫", "スタミナパン", "スパイシーガーリック", "そいつどいつ",
+    "ダウ90000", "たらちね", "ドゥリオ", "ドンデコルテ",
+    "ななまがり", "ニッポンの社長", "ネルソンズ", "破壊ありがとう", 
+    "ぶったま", "ベルナルド", "マジカルラブリー", "虫と兵隊", "や団",
+    "ヤッホイ", "ゆくえ"
 ];
 
 let appState = {
@@ -118,10 +120,10 @@ function toggleSelection(name, el) {
         tempSelection.reserve = tempSelection.reserve.filter(n => n !== name);
         el.classList.remove('selected-reserve');
     } else {
-        if (tempSelection.main.length < 7) {
+        if (tempSelection.main.length < 10) {
             tempSelection.main.push(name); el.classList.add('selected-main');
         } else if (tempSelection.reserve.length < 3) {
-            if(tempSelection.main.length < 7) return alert("先に本命7組を選んで！");
+            if(tempSelection.main.length < 10) return alert("先に本命10組を選んで！");
             tempSelection.reserve.push(name); el.classList.add('selected-reserve');
         }
     }
@@ -131,7 +133,7 @@ function updateCountDisplay() {
     document.getElementById('main-count').innerText = tempSelection.main.length;
     document.getElementById('reserve-count').innerText = tempSelection.reserve.length;
     const btn = document.getElementById('submit-prediction');
-    if (tempSelection.main.length === 7 && tempSelection.reserve.length === 3) {
+    if (tempSelection.main.length === 10 && tempSelection.reserve.length === 3) {
         btn.disabled = false; btn.innerText = "これで確定する！";
     } else {
         btn.disabled = true; btn.innerText = "選択中...";
@@ -169,7 +171,6 @@ function goToReveal() {
     });
 
     // 不一致リスト（左右並べる）
-    // 数は同じはずだが念のため多い方に合わせる
     const maxLen = Math.max(uniqueA.length, uniqueB.length);
     for(let i=0; i<maxLen; i++) {
         html += `<div class="comp-row">
@@ -210,7 +211,7 @@ function setupResultScreen() {
 }
 function calculateResult() {
     const officialResults = Array.from(document.querySelectorAll('#official-list .selected-main')).map(el => el.innerText);
-    if (officialResults.length !== 7) return alert("7組選んでください");
+    if (officialResults.length !== 10) return alert("10組選んでください");
 
     const scoreA = countHits(appState.playerA.main, officialResults);
     const scoreB = countHits(appState.playerB.main, officialResults);
