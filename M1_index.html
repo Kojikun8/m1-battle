@@ -3,129 +3,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ダブルインパクト 決勝進出者予想バトル</title>
+    <title>M-1 GRAND PRIX 2026 | 決勝進出者予想</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="M1_style.css">
 </head>
 <body>
 
 <div class="container">
-    <header>
-        <h1>🏆 ダブルインパクト 予想バトル</h1>
-        <div id="connection-status" class="status-indicator">通信待機中...</div>
+    <header class="app-header">
+        <div class="brand-sub">FINALIST PREDICTION BATTLE</div>
+        <h1 class="brand-title">M-1 <span>2026</span></h1>
+        <div class="status-pill" id="status-pill">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="connection-status">SYNCING...</span>
+        </div>
     </header>
 
+    <!-- 1. トップ画面（プレイヤー選択） -->
     <section id="screen-select-player" class="screen active">
-        <div class="card intro-card">
-            <h2>エントリー</h2>
-            <p>自分の名前を選んでください</p>
-            <div class="player-buttons">
-                <button onclick="selectPlayer('A')" id="btn-player-a">読み込み中...</button>
-                <button onclick="selectPlayer('B')" id="btn-player-b">読み込み中...</button>
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-label">ENTRY</span>
+                <h2>プレイヤーを選択</h2>
             </div>
-            <div id="status-display" class="status-box">
-                データ読み込み中...
+
+            <div class="player-grid">
+                <button class="player-card" onclick="selectPlayer('A')" id="btn-player-a">
+                    <span class="player-role">PLAYER 01</span>
+                    <span class="player-name" id="name-a-display">---</span>
+                    <span class="player-badge waiting" id="badge-a">WAITING</span>
+                </button>
+                <button class="player-card" onclick="selectPlayer('B')" id="btn-player-b">
+                    <span class="player-role">PLAYER 02</span>
+                    <span class="player-name" id="name-b-display">---</span>
+                    <span class="player-badge waiting" id="badge-b">WAITING</span>
+                </button>
             </div>
         </div>
-        
-        <div id="common-area" class="card action-card" style="display:none;">
-            <h3>✨ 両者の予想が完了！ ✨</h3>
-            <p>お互いの予想を見せ合いましょう</p>
-            
-            <button class="primary-btn" onclick="goToReveal()" style="margin-bottom: 10px; background: #333;">
-                👀 お互いの予想を公開！
-            </button>
-            
-            <hr style="margin: 15px 0; border:none; border-top:1px solid #eee;">
-            
-            <p style="font-size:0.8rem; color:#666;">公式発表が始まったらこちら↓</p>
-            <button class="secondary-btn" onclick="goToResultEntry()" style="color:var(--accent); text-decoration:none; border:1px solid var(--accent); border-radius:50px; padding:10px;">
-                🔥 決勝進出者を入力して判定
-            </button>
+
+        <div id="common-area" class="panel panel-highlight" style="display:none;">
+            <div class="panel-header">
+                <span class="panel-label gold">READY</span>
+                <h2>両者の予想が完了しました</h2>
+            </div>
+            <div class="action-stack">
+                <button class="btn btn-gold" onclick="goToReveal()">お互いの予想を比較する</button>
+                <button class="btn btn-outline-red" onclick="goToResultEntry()">公式結果を入力して勝敗判定</button>
+            </div>
         </div>
-        
-        <div style="margin-top:20px; text-align:right;">
-             <button class="text-btn" onclick="resetApp()">⚠️ 全データをリセット</button>
+
+        <div class="utility-footer">
+            <button class="btn-ghost-danger" onclick="resetApp()">全データをリセット</button>
         </div>
     </section>
 
+    <!-- 2. 予想入力画面（2ステップ制） -->
     <section id="screen-prediction" class="screen">
-        <h2 id="current-player-name">-- の予想</h2>
-        <div class="sticky-header">
-            <div class="count-display">
-                本命: <span id="main-count" class="big-num">0</span>/7 <span class="sep">|</span> 
-                予備: <span id="reserve-count" class="big-num">0</span>/3
-            </div>
-        </div>
-        
-        <p class="instruction">①本命7組 → ②予備3組 の順で選択</p>
-        
-        <div id="performer-list" class="performer-grid">
+        <div class="sticky-bar">
+            <div class="sticky-top">
+                <div class="player-tag" id="current-player-name">--</div>
+                <div class="step-indicator">
+                    <span id="step-pill-1" class="step-pill active">1. 決勝 9組</span>
+                    <span class="step-arrow">/</span>
+                    <span id="step-pill-2" class="step-pill">2. 予備 3組</span>
+                </div>
             </div>
 
-        <div class="footer-actions">
-            <button id="submit-prediction" class="primary-btn" disabled onclick="submitPrediction()">予想を確定する</button>
-            <button class="secondary-btn" onclick="backToTop()">戻る</button>
+            <div class="counter-row">
+                <div class="counter-title" id="step-title">決勝進出予想（9組）</div>
+                <div class="counter-value">
+                    <span id="current-step-count" class="count-num">0</span>
+                    <span class="count-max" id="current-step-max">/ 9</span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="selected-chips" id="selected-chips"></div>
+
+            <div class="search-box">
+                <input type="text" id="performer-search" placeholder="コンビ名で絞り込み..." oninput="filterPerformers()">
+                <button type="button" class="search-clear" id="search-clear" onclick="clearSearch()" style="display:none;">×</button>
+            </div>
+        </div>
+
+        <div id="performer-list" class="performer-grid"></div>
+
+        <div class="fixed-footer">
+            <div class="fixed-footer-inner">
+                <button id="btn-step-back" class="btn btn-secondary" onclick="handleStepBack()">戻る</button>
+                <button id="btn-step-next" class="btn btn-primary" disabled onclick="handleStepNext()">次へ</button>
+            </div>
         </div>
     </section>
 
+    <!-- 3. 予想公開・比較画面 -->
     <section id="screen-reveal" class="screen">
-        <div class="result-header">
-            <h2>👀 予想リスト公開 👀</h2>
-            <p>同じ予想は青色で並んでいます</p>
+        <div class="section-heading">
+            <span class="panel-label gold">COMPARISON</span>
+            <h2>予想リスト比較</h2>
+            <p class="section-desc">2人の予想が一致した組を上部に並べて表示しています</p>
         </div>
 
-        <div class="card" style="padding: 10px 5px;">
+        <div class="match-summary-bar" id="reveal-summary"></div>
+
+        <div class="panel panel-flush">
             <div id="reveal-container"></div>
         </div>
 
-        <div class="footer-actions" style="position:static; box-shadow:none; margin-top:20px;">
-            <p style="text-align:center; font-size:0.9rem;">決勝進出者が発表されたら...</p>
-            <button class="primary-btn" onclick="goToResultEntry()">🔥 結果を入力して勝敗判定！</button>
-            <button class="secondary-btn" onclick="backToTop()">トップへ戻る</button>
+        <div class="legend-row">
+            <span class="legend-item"><span class="legend-swatch match"></span>一致（同枠）</span>
+            <span class="legend-item"><span class="legend-swatch cross"></span>相手は別枠で選択</span>
+        </div>
+
+        <div class="action-stack mt-20">
+            <button class="btn btn-primary" onclick="goToResultEntry()">公式結果を入力して勝敗判定</button>
+            <button class="btn btn-secondary" onclick="backToTop()">トップへ戻る</button>
         </div>
     </section>
 
+    <!-- 4. 結果発表・判定画面 -->
     <section id="screen-result" class="screen">
-        <div class="result-header">
-            <h2>🔥 結果発表 🔥</h2>
-            <p>公式発表された7組を選択してください</p>
+        <div class="section-heading">
+            <span class="panel-label red">OFFICIAL RESULT</span>
+            <h2>結果発表・勝敗判定</h2>
+            <p class="section-desc">公式発表された決勝進出者9組を選択してください</p>
         </div>
-        
-        <div id="official-list" class="performer-grid small-grid">
+
+        <div class="sticky-bar compact">
+            <div class="counter-row">
+                <div class="counter-title">公式 決勝進出者</div>
+                <div class="counter-value">
+                    <span id="official-count" class="count-num">0</span>
+                    <span class="count-max">/ 9</span>
+                </div>
             </div>
-        
-        <button class="primary-btn" onclick="calculateResult()">勝敗判定！</button>
+            <div class="progress-track">
+                <div class="progress-fill red" id="official-progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="official-list" class="performer-grid compact-grid"></div>
+
+        <div class="action-stack mt-16">
+            <button id="btn-judge" class="btn btn-gold" disabled onclick="calculateResult()">勝敗を判定する</button>
+        </div>
 
         <div id="battle-result" class="result-area" style="display:none;">
-            <div class="winner-announce" id="winner-announce"></div>
-            
-            <div class="score-board">
-                <div class="score-box">
-                    <h4 id="label-score-a">Player A</h4>
-                    <p class="score-num" id="score-a">-</p>
-                    <p class="sub-score">予備的中: <span id="sub-a">-</span></p>
+            <div class="winner-banner">
+                <span class="winner-label">WINNER</span>
+                <div class="winner-name" id="winner-announce">--</div>
+                <div class="winner-sub" id="winner-sub"></div>
+            </div>
+
+            <div class="scoreboard">
+                <div class="score-card" id="score-card-a">
+                    <div class="score-player" id="label-score-a">Player A</div>
+                    <div class="score-main"><span id="score-a">0</span><small>/9</small></div>
+                    <div class="score-reserve">予備的中 <span id="sub-a">0</span>/3</div>
                 </div>
-                <div class="vs">VS</div>
-                <div class="score-box">
-                    <h4 id="label-score-b">Player B</h4>
-                    <p class="score-num" id="score-b">-</p>
-                    <p class="sub-score">予備的中: <span id="sub-b">-</span></p>
+                <div class="score-vs">VS</div>
+                <div class="score-card" id="score-card-b">
+                    <div class="score-player" id="label-score-b">Player B</div>
+                    <div class="score-main"><span id="score-b">0</span><small>/9</small></div>
+                    <div class="score-reserve">予備的中 <span id="sub-b">0</span>/3</div>
                 </div>
             </div>
-            
-            <div class="detail-comparison">
-                <div class="comparison-col">
-                    <h5 id="label-list-a">Aの予想</h5>
-                    <ul id="list-a"></ul>
-                </div>
-                <div class="comparison-col">
-                    <h5 id="label-list-b">Bの予想</h5>
-                    <ul id="list-b"></ul>
-                </div>
+
+            <div class="panel panel-flush mt-16">
+                <div id="result-comparison-container"></div>
+            </div>
+
+            <div class="legend-row">
+                <span class="legend-item"><span class="legend-swatch hit"></span>的中（HIT）</span>
+                <span class="legend-item"><span class="legend-swatch match"></span>両者一致</span>
             </div>
         </div>
-        
-        <button class="secondary-btn" onclick="backToTop()">トップへ戻る</button>
+
+        <div class="action-stack mt-20">
+            <button class="btn btn-secondary" onclick="goToReveal()">予想比較画面を見る</button>
+            <button class="btn btn-secondary" onclick="backToTop()">トップへ戻る</button>
+        </div>
     </section>
 </div>
 
